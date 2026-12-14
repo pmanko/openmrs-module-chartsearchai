@@ -47,6 +47,12 @@
 
 		<property name="requestId" column="request_id" type="string" length="100"/>
 
+		<property name="medlogRunId" column="medlog_run_id" type="string" length="36"/>
+
+		<property name="medlogOutputEventId" column="medlog_output_event_id" type="string" length="36"/>
+
+		<property name="modelId" column="model_id" type="string" length="128"/>
+
 	</class>
 
 </hibernate-mapping>

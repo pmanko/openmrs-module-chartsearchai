@@ -314,6 +314,9 @@ public class HttpHubStreamTransportTest {
 		assertEquals(Boolean.TRUE, context.get("require_product_profile"));
 		assertEquals("conversation-1", context.get("session"));
 		assertEquals("request-1", context.get("request_id"));
+		assertEquals("clinician", context.get("caller_type"));
+		assertEquals("openmrs-chartsearchai", context.get("caller_id"));
+		assertTrue(HttpHubStreamTransport.mintTraceparent().matches("^00-[0-9a-f]{32}-[0-9a-f]{16}-01$"));
 		Map<?, ?> sent = (Map<?, ?>) context.get("account_context");
 		assertEquals(Arrays.asList("source", "assigned_roles", "session_location"), new ArrayList<>(sent.keySet()));
 		assertEquals(account.toPayload().get("assigned_roles"), sent.get("assigned_roles"));

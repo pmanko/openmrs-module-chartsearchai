@@ -83,6 +83,12 @@ public class ChartSearchAuditLog implements Serializable {
 
 	private String requestId;
 
+	private String medlogRunId;
+
+	private String medlogOutputEventId;
+
+	private String modelId;
+
 	private Date dateCreated;
 
 	public Integer getAuditLogId() {
@@ -245,5 +251,32 @@ public class ChartSearchAuditLog implements Serializable {
 
 	public void setRequestId(String requestId) {
 		this.requestId = requestId;
+	}
+
+	/** MedLog v0.1 run_id copied from relayed hub x_medlog receipts, or null when unavailable. */
+	public String getMedlogRunId() {
+		return medlogRunId;
+	}
+
+	public void setMedlogRunId(String medlogRunId) {
+		this.medlogRunId = medlogRunId;
+	}
+
+	/** MedLog v0.1 human-output event_id copied from relayed hub x_medlog receipts, or null when unavailable. */
+	public String getMedlogOutputEventId() {
+		return medlogOutputEventId;
+	}
+
+	public void setMedlogOutputEventId(String medlogOutputEventId) {
+		this.medlogOutputEventId = medlogOutputEventId;
+	}
+
+	/** Resolved model or profile identifier reported by a relayed provider envelope, or null when unavailable. */
+	public String getModelId() {
+		return modelId;
+	}
+
+	public void setModelId(String modelId) {
+		this.modelId = modelId;
 	}
 }

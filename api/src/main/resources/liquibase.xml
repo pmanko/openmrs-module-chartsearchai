@@ -271,4 +271,26 @@
 		<dropColumn tableName="chartsearchai_conversation" columnName="title"/>
 	</changeSet>
 
+	<changeSet id="chartsearchai-012" author="openmrs">
+		<preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="chartsearchai_audit_log" columnName="medlog_run_id"/>
+			</not>
+		</preConditions>
+		<comment>
+			Copy MedLog v0.1 correlation identifiers and resolved model id from relayed hub answer
+			envelopes onto chartsearchai_audit_log so clinician feedback attaches to the exact
+			runtime output event after conversation retention expires.
+		</comment>
+		<addColumn tableName="chartsearchai_audit_log">
+			<column name="medlog_run_id" type="varchar(36)"/>
+			<column name="medlog_output_event_id" type="varchar(36)"/>
+			<column name="model_id" type="varchar(128)"/>
+		</addColumn>
+		<createIndex tableName="chartsearchai_audit_log"
+				indexName="idx_chartsearchai_audit_log_medlog_run">
+			<column name="medlog_run_id"/>
+		</createIndex>
+	</changeSet>
+
 </databaseChangeLog>

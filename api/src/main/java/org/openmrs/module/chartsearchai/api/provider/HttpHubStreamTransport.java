@@ -27,6 +27,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
+import java.util.UUID;
 import java.util.function.Consumer;
 
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -77,6 +78,7 @@ public class HttpHubStreamTransport implements HubStreamTransport {
 					.version(HttpClient.Version.HTTP_1_1)
 					.header("Content-Type", "application/json")
 					.header("Accept", "text/event-stream")
+					.header("traceparent", mintTraceparent())
 					.POST(HttpRequest.BodyPublishers.ofByteArray(body.getBytes(StandardCharsets.UTF_8)));
 			String key = apiKey();
 			if (key != null && !key.trim().isEmpty()) {
@@ -187,9 +189,17 @@ public class HttpHubStreamTransport implements HubStreamTransport {
 		context.put("require_product_profile", Boolean.TRUE);
 		context.put("session", request.getConversationId());
 		context.put("request_id", request.getRequestId());
+		context.put("caller_type", "clinician");
+		context.put("caller_id", "openmrs-chartsearchai");
 		context.put("account_context", request.getAccountContext().toHubPayload());
 		root.put("context", context);
 		return MAPPER.writeValueAsString(root);
+	}
+
+	static String mintTraceparent() {
+		String traceId = UUID.randomUUID().toString().replace("-", "");
+		String spanId = UUID.randomUUID().toString().replace("-", "").substring(0, 16);
+		return "00-" + traceId + "-" + spanId + "-01";
 	}
 
 	private static Map<String, Object> message(String role, String content) {

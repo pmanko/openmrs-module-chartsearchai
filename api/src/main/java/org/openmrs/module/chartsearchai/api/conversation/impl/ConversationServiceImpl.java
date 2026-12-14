@@ -286,8 +286,34 @@ public class ConversationServiceImpl implements ConversationService {
 		audit.setProviderMode(conversation.getProviderMode());
 		audit.setConversationUuid(conversation.getUuid());
 		audit.setRequestId(turn.getRequestId());
+		populateRelayedTraceMetadata(audit, answer);
 		audit.setDateCreated(now);
 		return audit;
+	}
+
+	private static void populateRelayedTraceMetadata(ChartSearchAuditLog audit, AnswerEnvelope answer) {
+		if (answer == null || answer.getPayload() == null) {
+			return;
+		}
+		Map<String, Object> payload = answer.getPayload();
+		audit.setModelId(boundedText(payload.get("model"), 128));
+		Object xMedlog = payload.get("x_medlog");
+		if (xMedlog instanceof Map) {
+			Map<?, ?> medlogMap = (Map<?, ?>) xMedlog;
+			audit.setMedlogRunId(boundedText(medlogMap.get("run_id"), 36));
+			audit.setMedlogOutputEventId(boundedText(medlogMap.get("output_event_id"), 36));
+		}
+	}
+
+	private static String boundedText(Object raw, int maxLen) {
+		if (!(raw instanceof String)) {
+			return null;
+		}
+		String trimmed = ((String) raw).trim();
+		if (trimmed.isEmpty()) {
+			return null;
+		}
+		return trimmed.length() <= maxLen ? trimmed : trimmed.substring(0, maxLen);
 	}
 
 	@SuppressWarnings("unchecked")

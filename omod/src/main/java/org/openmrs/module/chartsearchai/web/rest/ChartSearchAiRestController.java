@@ -243,6 +243,10 @@ public class ChartSearchAiRestController {
 	@Qualifier("chartSearchAi.hubProfileService")
 	private org.openmrs.module.chartsearchai.api.impl.HubProfileService hubProfileService;
 
+	@Autowired(required = false)
+	@Qualifier("chartSearchAi.hubFeedbackRelay")
+	private org.openmrs.module.chartsearchai.api.provider.HubFeedbackRelay hubFeedbackRelay;
+
 	// A conversation has at most one turn in flight at a time — a new turn starting for the same
 	// conversation always supersedes whatever came before it. This controller is a singleton bean
 	// (default Spring MVC @Controller scope), so one registry instance safely tracks preemption
@@ -1896,6 +1900,10 @@ public class ChartSearchAiRestController {
 		this.localLlmEngine = localLlmEngine;
 	}
 
+	void setHubFeedbackRelay(org.openmrs.module.chartsearchai.api.provider.HubFeedbackRelay hubFeedbackRelay) {
+		this.hubFeedbackRelay = hubFeedbackRelay;
+	}
+
 	@RequestMapping(value = "/auditlog", method = RequestMethod.GET)
 	@ResponseBody
 	public ResponseEntity<Object> getAuditLogs(
@@ -1957,6 +1965,9 @@ public class ChartSearchAiRestController {
 			entry.put("providerMode", auditLog.getProviderMode());
 			entry.put("conversationUuid", auditLog.getConversationUuid());
 			entry.put("requestId", auditLog.getRequestId());
+			entry.put("medlogRunId", auditLog.getMedlogRunId());
+			entry.put("medlogOutputEventId", auditLog.getMedlogOutputEventId());
+			entry.put("modelId", auditLog.getModelId());
 			entry.put("responseTimeMs", auditLog.getResponseTimeMs());
 			entry.put("inputTokens", auditLog.getInputTokens());
 			entry.put("outputTokens", auditLog.getOutputTokens());
@@ -2000,6 +2011,15 @@ public class ChartSearchAiRestController {
 		auditLog.setRating(rating);
 		auditLog.setFeedbackComment(comment);
 		auditLogService.saveAuditLog(auditLog);
+		if (hubFeedbackRelay != null) {
+			try {
+				hubFeedbackRelay.relayAsync(auditLog);
+			}
+			catch (RuntimeException e) {
+				log.warn("Could not schedule Hub MedLog feedback relay for audit row {} ({})",
+						auditLog.getAuditLogId(), e.getClass().getSimpleName());
+			}
+		}
 
 		Map<String, Object> response = new HashMap<String, Object>();
 		response.put("success", true);

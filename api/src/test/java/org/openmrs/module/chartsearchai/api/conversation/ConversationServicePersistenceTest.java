@@ -148,8 +148,13 @@ public class ConversationServicePersistenceTest extends BaseModuleContextSensiti
 		Map<String, Object> reference = new LinkedHashMap<>();
 		reference.put("resourceType", "obs");
 		reference.put("resourceUuid", "obs-1");
+		Map<String, Object> xMedlog = new LinkedHashMap<>();
+		xMedlog.put("run_id", "11111111-1111-4111-8111-111111111111");
+		xMedlog.put("output_event_id", "22222222-2222-4222-8222-222222222222");
 		Map<String, Object> payload = new LinkedHashMap<>();
 		payload.put("answer", "Use caution [1].");
+		payload.put("model", "gemma-4-12b");
+		payload.put("x_medlog", xMedlog);
 		payload.put("references", Collections.singletonList(reference));
 		payload.put("answerValidation", Collections.singletonMap("status", "needs_review"));
 		payload.put("providerExtension", providerExtension);
@@ -182,6 +187,9 @@ public class ConversationServicePersistenceTest extends BaseModuleContextSensiti
 		assertEquals(ProviderMode.QUERY_SCOPED.getWireName(), audit.getProviderMode());
 		assertEquals(conversation.getUuid(), audit.getConversationUuid());
 		assertEquals("request-1", audit.getRequestId());
+		assertEquals("11111111-1111-4111-8111-111111111111", audit.getMedlogRunId());
+		assertEquals("22222222-2222-4222-8222-222222222222", audit.getMedlogOutputEventId());
+		assertEquals("gemma-4-12b", audit.getModelId());
 		assertEquals("Use caution [1].", audit.getAnswer());
 		assertEquals(1, audit.getReferenceCount());
 
